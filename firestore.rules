@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helper for ComaxOrder
+    function isValidOrder(data) {
+      return data.id is int
+        && data.clientName is string && data.clientName.size() <= 200
+        && data.warehouse is string && data.warehouse.size() <= 200
+        && data.address is string && data.address.size() <= 500
+        && data.status is string && data.status.size() <= 50
+        && data.time is string && data.time.size() <= 50;
+    }
+
+    match /comax_orders/{orderId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidOrder(incoming()) && isValidId(orderId);
+      allow update: if isSignedIn() && isValidOrder(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'time'])
+      );
+      allow delete: if false; // Orders cannot be deleted
+    }
+  }
+}

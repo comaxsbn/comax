@@ -1,0 +1,6 @@
+{
+  "name": "WhatsApp Web - Comax Orders",
+  "description": "A WhatsApp Web styled interface to monitor, search, and simulate Comax customer orders, complete with custom synthesised audio ringtone alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

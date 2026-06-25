@@ -1,0 +1,24 @@
+{
+  "entities": {
+    "ComaxOrder": {
+      "title": "ComaxOrder",
+      "description": "A Comax logistics and order tracking record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer", "description": "Numeric identifier of the order" },
+        "clientName": { "type": "string", "description": "Name of the client placing the order" },
+        "warehouse": { "type": "string", "description": "The warehouse processing the order" },
+        "address": { "type": "string", "description": "Delivery address" },
+        "status": { "type": "string", "description": "Current tracking status", "enum": ["נקלט בהצלחה", "בטיפול", "נשלח", "בוטל"] },
+        "time": { "type": "string", "description": "Time the status update or creation occurred" }
+      },
+      "required": ["id", "clientName", "warehouse", "address", "status", "time"]
+    }
+  },
+  "firestore": {
+    "comax_orders/{orderId}": {
+      "schema": "ComaxOrder",
+      "description": "Logistics orders list synced in real-time."
+    }
+  }
+}
